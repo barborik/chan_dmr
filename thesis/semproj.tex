@@ -1,16 +1,12 @@
 % ============================================================
 %  Semestrální projekt
-%  Fakulta elektrotechnická (FEL, F3), ČVUT v Praze
+%  Fakulta elektrotechnická (FEL), ČVUT v Praze
 %  Katedra telekomunikační techniky (K13137)
+%  Adam Barborík 2026
 % ============================================================
-%  Překlad: latexmk -pdf soubor.tex
+%  překlad: latexmk -pdf semproj.tex
 
-% Volby třídy: twoside = oboustranný tisk; dále lze: oneside, draft
-\documentclass[twoside]{ctuthesis}
-\usepackage{multirow}
-\usepackage{array}
-\usepackage{lua-visual-debug}
-\usepackage{tabularx}
+\documentclass[oneside]{ctuthesis}
 
 \ctusetup{
 	% --- jazyk práce ---------------------------------------
@@ -18,63 +14,141 @@
 	otherlanguages = {english},      % další použité jazyky
 	titlelanguage  = czech,          % jazyk titulní strany
 	% --- typ a zařazení práce ------------------------------
-	doctype = B,                     % B = bakalářská, M = diplomová, D = disertační
+	% doctype = B by na titulní stranu napsalo "Bakalářská práce"
+	doctype-czech   = {Semestrální projekt},
+	doctype-english = {Semester Project},
 	faculty = F3,                    % F3 = FEL
+	% --- seznamy v úvodu práce -----------------------------
+	front-list-of-figures = true,
+	front-list-of-tables  = true,
 	department-czech   = {Katedra telekomunikační techniky},
 	department-english = {Department of Telecommunication Engineering},
-	% --- názvy práce (PŘESNĚ podle zadání z KOS!) ----------
+	% --- názvy práce ---------------------------------------
 	title-czech   = {Možnosti spolupráce telefonního systému Asterisk s digitálním radiovým protokolem DMR},
 	title-english = {Options for Integrating the Asterisk Telephony System with the DMR Digital Radio Protocol},
 	% subtitle-czech   = {Podtitul},        % nepovinné
 	% subtitle-english = {Subtitle},        % nepovinné
 	% --- autor a vedoucí -----------------------------------
 	author             = {Adam Barborík},
-	supervisor         = {Ing. Pavel Troller, Csc.},
+	supervisor         = {Ing. Pavel Troller, CSc.},
 	supervisor-address = {Katedra telekomunikační techniky, \\ FEL ČVUT v~Praze, \\ Technická~2, 166~27 Praha~6},
 	% supervisor-specialist = {Jméno konzultanta},  % nepovinné
 	% --- studijní program / specializace -------------------
 	fieldofstudy-czech   = {Softwarové inženýrství a technologie},
 	fieldofstudy-english = {Software Engineering and Technology},
-	% subfieldofstudy-czech   = {Specializace},     % je-li specializace
-	% subfieldofstudy-english = {Specialization},
+	subfieldofstudy-czech   = {Technologie internetu věcí},
+	%subfieldofstudy-english = {},
 	% --- klíčová slova -------------------------------------
 	keywords-czech   = {IP telefonie, Asterisk, DMR, digitální rádio, BrandMeister, VoIP},
 	keywords-english = {IP telephony, Asterisk, DMR, digital radio, BrandMeister, VoIP},
 	% --- datum odevzdání -----------------------------------
 	day = 5, month = 1, year = 2027,
-	% --- zadání z KOS (dvoustránkové PDF) ------------------
-	% specification-file = {zadani.pdf},   % odkomentuj, až budeš mít PDF zadání z KOS
+	% --- zadání z KOSu -------------------------------------
+	% specification-file = {zadani.pdf},
 }
 
 \ctuprocess
 
-% ------------------------------------------------------------
-% Definice "přední" dvousloupcové strany. PRÁVĚ ZDE vznikají ty
-% dva sloupce s barevnou (fakultní) dělicí linkou – týká se jen
-% poděkování, prohlášení, abstraktů, obsahu a seznamu obrázků.
-% Samotné kapitoly jsou jednosloupcové.
-% ------------------------------------------------------------
-\ctutemplateset{maketitle twocolumn default}{
-	\begin{twocolumnfrontmatterpage}
-		\ctutemplate{twocolumn.thanks}
-		\ctutemplate{twocolumn.declaration}
-		\ctutemplate{twocolumn.abstract.in.titlelanguage}
-		\ctutemplate{twocolumn.abstract.in.secondlanguage}
-		\ctutemplate{twocolumn.tableofcontents}
-		\ctutemplate{twocolumn.listoffigures}
-		% \ctutemplate{twocolumn.listoftables}   % chceš-li i seznam tabulek
-	\end{twocolumnfrontmatterpage}
+\floatplacement{table}{H}
+\floatplacement{figure}{H}
+
+\usepackage{parskip}             % odstavce oddělené mezerou místo odsazení
+\usepackage{multirow}
+\usepackage{tabularx}            % načte i balíček array
+\usepackage{siunitx}             % jednotky a čísla: \qty{12,5}{\kilo\hertz}
+\sisetup{
+	output-decimal-marker = {,},
+	group-separator       = {\,},
+	group-minimum-digits  = 5,
+	per-mode              = symbol,
+	range-phrase          = {--},  % \qtyrange{30}{1000}{\mega\hertz} → 30–1000 MHz
+	range-units           = single,
+	list-final-separator  = {\ a~},  % \qtylist{1;2;3}{\hertz} → 1 Hz, 2 Hz a 3 Hz
+	list-pair-separator   = {\ a~},
 }
+\DeclareSIUnit{\baud}{Bd}
+\DeclareSIUnit{\bit}{bit}
+
+\usepackage{tikz}                % schémata
+\usetikzlibrary{positioning,arrows.meta,fit}
+
+\graphicspath{{obrazky/}}        % obrázky jsou ve složce obrazky/ (graphicx načítá ctuthesis)
+\usepackage{xurl}                % zalamování dlouhých URL v seznamu literatury
+
+% \usepackage{lua-visual-debug}  % jen pro ladění sazby, do odevzdané verze nepatří
+
+% Literatura podle ČSN ISO 690 (biblatex + biber)
+\usepackage{csquotes}           % vyžaduje biblatex pro správné uvozovky
+\usepackage[
+	backend  = biber,
+	style    = iso-numeric,
+	citestyle = numeric-comp,      % [2, 3, 4] se vysází jako [2–4]
+	sorting  = none,               % číslování v pořadí první citace
+]{biblatex}
+\addbibresource{literatura.bib}
+% dovolit zalomení URL i za písmeny a číslicemi (jinak přetékají do okraje)
+\setcounter{biburlnumpenalty}{9000}
+\setcounter{biburllcpenalty}{9000}
+\setcounter{biburlucpenalty}{9000}
+% položku seznamu literatury nelámat přes stránku – jinak by se odkaz (URL) rozdělil
+% a klikací oblast by zahrnula i záhlaví a číslo stránky
+\AtBeginBibliography{\interlinepenalty=10000\relax\emergencystretch=1em\relax}
+
+% Nadpis seznamu literatury: nečíslovaná kapitola v obsahu
+% a správné živé záhlaví (jinak by v záhlaví zůstal název poslední kapitoly)
+\defbibheading{ctubib}[\bibname]{%
+	\chapter*{#1}%
+	\addcontentsline{toc}{chapter}{#1}%
+	\chapterstarmark{#1}}% ctuthesis vypíná \markboth, má vlastní \chapterstarmark
+
+% Stránky nemusí končit na stejné výšce – jinak by se kolem tabulek s [H] roztahovaly mezery
+\raggedbottom
+
+% Číslo stránky v zápatí ve tvaru „– 5 –“. Obsah a odkazy zůstávají bez pomlček.
+% Kopie stylů stránek z ctuthesis (ctuth-pkg.tex), změněné je jen \fancyfoot[C].
+% Styl headings (běžné stránky) přebírá zápatí ze stylu plain.
+\newcommand*{\cislostranky}{--\,\thepage\,--}
+\ExplSyntaxOn
+\fancypagestyle{plain}{
+	\fancyhf{}
+	\fancyfoot[RO,LE]{\texttt{\ctufield{preprint}}}
+	\fancyfoot[C]{\cislostranky}
+	\renewcommand\headrulewidth{0pt}
+	\renewcommand\footrulewidth{0pt}
+	\dim_set_eq:NN \headwidth \g_ctuthesis_geometry_textwidth_dim
+}
+\fancypagestyle{twocol}{
+	\fancyhf{}
+	\fancyfoot[RO,LE]{\texttt{\ctufield{preprint}}}
+	\fancyfoot[C]{\cislostranky}
+	\fancyhead[C]{
+		\leavevmode
+		\smash{
+			\color{ctubluerule}
+			\rule[\dimexpr -\textheight -\headsep -6pt]{11pt}{\textheight}
+		}
+	}
+	\renewcommand\headrulewidth{0pt}
+	\renewcommand\footrulewidth{0pt}
+	\dim_set_eq:NN \headwidth \textwidth
+}
+\ExplSyntaxOff
+
+% Typy sloupců a délky pro tabulky
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newlength{\oblastw}
 
 % --- Abstrakt česky -------------------------------------------
 \begin{abstract-czech}
-Sem napiš český abstrakt (jeden odstavec, obvykle 150–300 slov):
-téma a kontext, cíl práce, metodika a data, hlavní výsledky.
+%Sem napiš český abstrakt (jeden odstavec, obvykle 150–300 slov):
+%téma a kontext, cíl práce, metodika a data, hlavní výsledky.
+Český text abstraktu.
 \end{abstract-czech}
 
 % --- Abstrakt anglicky ----------------------------------------
 \begin{abstract-english}
-Write the English abstract here (one paragraph).
+English abstract here.
 \end{abstract-english}
 
 % --- Poděkování -----------------------------------------------
@@ -94,225 +168,870 @@ V~Praze, \ctufield{day}.~\monthinlanguage{title}~\ctufield{year}
 \begin{document}
 
 \maketitle
-%\twocolumn
 
 \chapter{Vývoj a současný stav digitální rádiové komunikace}
 
 Radioamatérská služba patří mezi nejstarší oblasti využití rádiového spektra. Od vynálezu bezdrátového telegrafu je prostorem pro experimentování
-a technické vzdělávání, které ovšem podléhá řadě omezení a regulací, viz kapitola \hyperref[chap:regule]{\ref*{chap:regule} \nameref*{chap:regule}}.
-Kromě amatérů je značná část spektra vyhrazená pro komerční nebo profesionální použití. Jak v profesionální tak amatérské sféře je trendem už několik
-desítek let přechod od analogu k digitálním hlasovým módům. Ač mají analogové systémy stále svoje využití, praxe ukazuje, že digitální rádiové sítě
-jsou spolehlivější, škálovatelnější a koncové radiostanice dokáží být operované i méně zkušeným radistou.
+a~technické vzdělávání, které ovšem podléhá řadě omezení a~regulací, viz kapitola \hyperref[chap:regule]{\ref*{chap:regule} \nameref*{chap:regule}}.
+Kromě amatérů je značná část spektra vyhrazená pro komerční nebo profesionální použití. Jak v~profesionální, tak amatérské sféře je trendem už několik
+desítek let přechod od analogu k~digitálním hlasovým módům. Ač mají analogové systémy stále svoje využití, praxe ukazuje, že digitální rádiové sítě
+jsou spolehlivější, škálovatelnější a~koncové radiostanice dokáží být operované i~méně zkušeným radistou.
 
 Myšlenka přenášet informaci rádiem v~digitální podobě je stejně stará jako rádio samo. Radiotelegrafie využívající Morseovu abecedu je v~podstatě
-digitálním přenosem, neboť vysílač pouze zapíná a vypíná nosnou vlnu, a~přenáší tak dva diskrétní stavy. Hlasová komunikace se však po většinu
+digitálním přenosem, neboť vysílač pouze zapíná a~vypíná nosnou vlnu, a~přenáší tak dva diskrétní stavy. Hlasová komunikace se však po většinu
 20.~století opírala výhradně o~analogové modulace AM a~FM. Digitální přenos dat se v~rádiovém provozu prosadil nejprve v~podobě dálnopisného provozu
 RTTY a~v~80.~letech také paketového rádia založeného na protokolu AX.25. Přenos digitalizované řeči se stal prakticky použitelným až v~90.~letech,
 kdy rozvoj číslicového zpracování signálu umožnil kompresi řeči do datových toků v~řádu jednotek kbit/s. V~této době vznikly první profesionální systémy
 určené zejména pro bezpečnostní a~záchranné složky, jako jsou Tetrapol nebo TETRA. Po roce 2000 se objevily levnější úzkopásmové standardy DMR, dPMR
-a~NXDN určené pro širší okruh komerčních uživatelů. Ve stejném období začali vlastní digitální módy využívat i~radioamatéři, nejprve D-STAR a~později
+a~NXDN určené pro širší okruh komerčních uživatelů~\cite{baldini2014,itu-m2014}. Ve stejném období začali vlastní digitální módy využívat i~radioamatéři, nejprve D-STAR a~později
 System Fusion, a~hojně přebírají také profesionální standard DMR. Většina uvedených systémů však spoléhá na proprietární hlasové kodeky rodiny AMBE, což vedlo
-ke vzniku zcela otevřeného protokolu M17 s~kodekem Codec~2. Současným trendem v~profesionální sféře je přechod na širokopásmové sítě LTE a~5G se službami pro
-kritickou komunikaci (MCPTT), které úzkopásmové systémy postupně doplňují. Přehled vybraných standardů uvádí tabulka~\ref{tab:digi-standardy}.
+ke vzniku zcela otevřeného protokolu M17 s~kodekem Codec~2~\cite{brodsky2024}. Současným trendem v~profesionální sféře je přechod na širokopásmové sítě LTE a~5G se službami pro
+kritickou komunikaci (MCPTT), které úzkopásmové systémy postupně doplňují~\cite{baldini2014}. Přehled vybraných standardů uvádí tabulka~\ref{tab:digi-standardy}.
 
 \begin{table}[H]
 \centering
 \small
+\setlength{\tabcolsep}{3pt}
 \caption{Přehled vybraných standardů digitální hlasové rádiové komunikace}
 \label{tab:digi-standardy}
 \begin{tabular}{@{}l c l l l l@{}}
 \toprule
-\textbf{Standard} & \textbf{Rok} & \textbf{Přístup} & \textbf{Šířka kanálu} & \textbf{Modulace} & \textbf{Kodek} \\
+\textbf{Standard} & \textbf{Rok} & \textbf{Přístup} & \textbf{\begin{tabular}[b]{@{}l@{}}Šířka\\kanálu\end{tabular}} & \textbf{Modulace} & \textbf{Kodek} \\
 \midrule
 \multicolumn{6}{@{}l}{\textit{Profesionální systémy}} \\
 \addlinespace[2pt]
-Tetrapol        & 1992 & FDMA           & 12,5 kHz    & GMSK          & proprietární \\
-TETRA           & 1995 & TDMA (4 sloty) & 25 kHz      & $\pi/4$-DQPSK & ACELP \\
-APCO P25        & 1995 & FDMA           & 12,5 kHz    & C4FM          & IMBE \\
-DMR             & 2005 & TDMA (2 sloty) & 12,5 kHz    & 4FSK          & AMBE+2 \\
-dPMR            & 2006 & FDMA           & 6,25 kHz    & 4FSK          & AMBE+2 \\
-NXDN            & 2006 & FDMA           & 6,25 kHz    & 4FSK          & AMBE+2 \\
-LTE/5G MCPTT    & 2016 & OFDMA          & 1,4--20 MHz & QPSK/QAM      & AMR-WB \\
+Tetrapol        & 1992 & FDMA           & 12,5~kHz    & GMSK          & proprietární \\
+TETRA           & 1995 & TDMA (4 sloty) & 25~kHz      & $\pi/4$-DQPSK & ACELP \\
+APCO P25        & 1995 & FDMA           & 12,5~kHz    & C4FM          & IMBE \\
+DMR             & 2005 & TDMA (2 sloty) & 12,5~kHz    & 4FSK          & AMBE+2 \\
+dPMR            & 2006 & FDMA           & 6,25~kHz    & 4FSK          & AMBE+2 \\
+NXDN            & 2006 & FDMA           & 6,25~kHz    & 4FSK          & AMBE+2 \\
+LTE/5G MCPTT    & 2016 & OFDMA          & 1,4--20~MHz & QPSK/QAM      & AMR-WB \\
 \midrule
 \multicolumn{6}{@{}l}{\textit{Radioamatérské systémy}} \\
 \addlinespace[2pt]
-D-STAR          & 2001 & FDMA           & 6,25 kHz    & GMSK          & AMBE \\
-System Fusion   & 2013 & FDMA           & 12,5 kHz    & C4FM          & AMBE+2 \\
-M17             & 2019 & FDMA           & 9 kHz       & 4FSK          & Codec 2 \\
+D-STAR          & 2001 & FDMA           & 6,25~kHz    & GMSK          & AMBE \\
+System Fusion   & 2013 & FDMA           & 12,5~kHz    & C4FM          & AMBE+2 \\
+M17             & 2019 & FDMA           & 9~kHz       & 4FSK          & Codec~2 \\
 \bottomrule
 \end{tabular}
-\medskip
+
+\par\medskip
 \begin{minipage}{0.9\linewidth}
-\smallskip
 \footnotesize
 Pozn.: Rok udává vydání standardu, případně uvedení prvních zařízení či sítí do provozu.
-Kodeky AMBE, AMBE+2 a~IMBE jsou proprietární kodeky, Codec~2 je otevřený.
-Vokodér systému Tetrapol je typu RP-CELP, ve specifikaci se nazývá jednoduše
-\uv{Tetrapol Vocoder}, protože byl specifikován pouze pro účely systému.
+Zdroje: \cite{baldini2014,itu-m2014,brodsky2024}.
 \end{minipage}
 \end{table}
 
-Velký užitek nachází digitální radiokomunikace například v koordinaci složek integrovaného záchranného systému, kde plní klíčovou roli pro jejich správné fungování.
-V ČR vedle sebe funguje hned několik rádiových sítí používaných různými složkami IZS. Tou nejvýznamnější u nás je celostátní síť PEGAS postavená na technologii Tetrapol
-a~provozovaná českou poštou pro potřeby ministerstva vnitra, která funguje jako páteřní síť IZS, ke které se ostatní sítě připojují. Je zapojená do všech operačních
-středisek policie, hasičů a ZZS. Další celostátní sítí je Analogová rádio síť (ARS) HZS ČR. Ta slouží jako záložní síť hasičských jednotek k síti PEGAS.
-Dále kromě pagerů a LTE, které jsou provozované soukromníky, jsou všechny sítě pouze na regionální úrovni.
+Velký užitek nachází digitální radiokomunikace například v~koordinaci složek integrovaného záchranného systému, kde plní klíčovou roli pro jejich správné fungování.
+V~ČR vedle sebe funguje hned několik rádiových sítí používaných různými složkami IZS (tabulka~\ref{tab:site-izs}). Tou nejvýznamnější je celostátní síť PEGAS postavená na technologii Tetrapol,
+kterou vlastní Ministerstvo vnitra a~provozuje státní podnik NAKIT~\cite{mv-pegas-postupy}. Funguje jako páteřní síť IZS, ke které se ostatní sítě připojují,
+a~je zapojená do všech operačních středisek policie, hasičů a~ZZS. Další celostátní sítí je Analogová rádiová síť (ARS) HZS~ČR, kterou hasičské jednotky
+využívají vedle sítě PEGAS a~která je s~ní propojena analogově-digitálními převodníky~\cite{hzs-rad-2020}.
+Kromě pagerových sítí a~veřejných mobilních sítí LTE, které provozují komerční subjekty, mají všechny ostatní sítě pouze regionální působnost.
 
-\begin{table}[H]
-\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
-\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\begin{table}
 \centering
 \small
-\renewcommand{\arraystretch}{1.2}
-\setlength{\tabcolsep}{5pt}
-\newlength{\oblastw}\settowidth{\oblastw}{Jihomoravský}
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\settowidth{\oblastw}{Jihomoravský}
 \caption{Přehled vybraných rádiových sítí IZS}
 \label{tab:site-izs}
-\begin{tabularx}{\textwidth}{@{} P{\oblastw} L L L P{0.15\textwidth} @{}}
+\begin{tabularx}{\textwidth}{@{} P{\oblastw} L L L P{0.13\textwidth} @{}}
 \toprule
-\textbf{Oblast} & \textbf{Síť / technologie} & \textbf{Kdo ji používá} & \textbf{Detail} & \textbf{Stav} \\
+\textbf{Oblast} & \textbf{Síť / technologie} & \textbf{Kdo ji používá} & \textbf{Detail} \\
 \midrule
-Celá ČR & \textbf{PEGAS}\newline(Tetrapol)
+Celá ČR & \textbf{PEGAS}~\cite{mv-pegas-postupy}\newline(Tetrapol)
   & PČR, HZS, ZZS, AČR, ČEPS a~další menší složky IZS
-  & Páteřní síť IZS
-  & V~provozu\newline od r.~1995 \\
-\addlinespace
-Celá ČR & \textbf{ARS HZS ČR}\newline(analogová radiová síť)
+  & Páteřní síť IZS \\
+\addlinespace[3pt]
+Celá ČR & \textbf{ARS HZS ČR}~\cite{hzs-rad-2020}\newline(analogová rádiová síť)
   & HZS ČR a~jednotky SDH obcí a~podniků
-  & Úzkopásmová FM se selektivní volbou ZVEI-1
-  & V~provozu\newline od r.~2004, první pokusy od 50.~let \\
-\addlinespace
-Celá ČR & \textbf{Pagerové sítě}
+  & Úzkopásmová FM \\
+\addlinespace[3pt]
+Celá ČR & \textbf{Pagerové sítě}~\cite{hzs-pokyn-2004}
   & SDH a~ZZS
-  & Jednosměrný přenos čísel a~textu, svolávání jednotek
-  & V~provozu \\
-\addlinespace
-Celá ČR & \textbf{Veřejné mobilní sítě}\newline(LTE/5G)
-  & Všechny složky IZS
-  & Datové služby, které úzkopásmový PEGAS nezvládá
-  & V~provozu \\
-\addlinespace
-Praha & \textbf{Městský rádiový systém (MRS)}\newline(TETRA)
-  & Městská policie, Dopravní podnik a~Technická správa komunikací
-  & Součinnost účastníků v~rámci města
-  & V~provozu\newline od r.~2000 \\
-\addlinespace
-Liberecký kraj & \textbf{DMR síť ZZS LK}\newline(DMR)
+  & Jednosměrný přenos čísel a~textu, svolávání jednotek \\
+\addlinespace[3pt]
+Celá ČR & \textbf{Veřejné mobilní sítě}~\cite{mv-svop}\newline(LTE/5G)
+  & Složky IZS a~orgány krizového řízení
+  & Vysokorychlostní datové služby, plánovaný státní virtuální operátor \\
+\addlinespace[3pt]
+Praha & \textbf{Městský rádiový systém (MRS)}~\cite{praha-mrs}\newline(TETRA)
+  & Městská policie, Dopravní podnik a~TSK\footnotemark{} hl.~m.~Prahy
+  & Náhradní spojení krizového štábu hl.~m.~Prahy \\
+\addlinespace[3pt]
+Liberecký kraj & \textbf{DMR síť ZZS LK}~\cite{zzslk-vz-2014}\newline(DMR)
   & ZZS Libereckého kraje
-  & Převaděče hlavně v~horském terénu, kde PEGAS nemá pokrytí
-  & V~provozu \\
-\addlinespace
-Brno & \textbf{TETRA síť MP~Brno}\newline(TETRA)
+  & Převaděče hlavně v~horském terénu, kde PEGAS nemá pokrytí \\
+\addlinespace[3pt]
+Brno & \textbf{TETRA síť MP~Brno}~\cite{brno-zm-2017}\newline(TETRA)
   & Městská policie Brno
-  & Běží vedle PEGASu a~DMR sítě ZZS JmK
-  & V~provozu \\
-\addlinespace
-Jihomoravský kraj & \textbf{DMR síť ZZS JmK}\newline(DMR)
+  & Běží vedle PEGASu a~DMR sítě ZZS JmK \\
+\addlinespace[3pt]
+Jihomoravský kraj & \textbf{DMR síť ZZS JmK}~\cite{zzsjmk-dmr}\newline(DMR)
   & ZZS Jihomoravského kraje
-  & DMR Tier~II, šifrování ARC4 (40~bitů)
-  & V~provozu \\
-\addlinespace
-Břeclav, Znojmo, Blansko & \textbf{DMR sítě MP}\newline(DMR)
-  & Městské policie Břeclav, Znojmo a~Blansko
-  & DMR Tier~II, radiostanice s~GPS a~datovými službami
-  & V~provozu \\
+  & DMR Tier~II, šifrování ARC4 (40~bitů) \\
+\addlinespace[3pt]
+Blansko & \textbf{Radiová síť MP Blansko}~\cite{blansko-mp}\newline(digitální, Hytera)
+  & Městská policie Blansko
+  & V~letech 2014--2015 nahradila analogovou síť \\
 \bottomrule
 \end{tabularx}
 \end{table}
+\footnotetext{Technická správa komunikací} 
 
 % --- DMR
 \chapter{Standard DMR}
 
-Systém DMR vznikl jako otevřený standard Evropského institutu pro telekomunikační normy (ETSI) určený především pro profesionální mobilní rádiové sítě.
-Mezi radioamatéry se rozšířil díky dostupnosti levných ručních stanic a převaděčů a díky možnosti propojovat převaděče a uživatele po celém světě prostřednictvím internetu.
-Právě propojení převaděčů s IP infrastrukturou otevírá prosto pro spolupráci s dalšími komunikačními systémy, včetně IP telefonie.
+Systém DMR vznikl jako otevřený standard Evropského institutu pro telekomunikační normy (ETSI) určený především pro profesionální mobilní rádiové sítě~\cite{etsi-dmr-ai}.
+Mezi radioamatéry se rozšířil díky dostupnosti levných ručních stanic a~převaděčů a~díky možnosti propojovat převaděče a~uživatele po celém světě prostřednictvím internetu~\cite{brandmeister-wiki}.
+Právě propojení převaděčů s~IP infrastrukturou otevírá prostor pro spolupráci s~dalšími komunikačními systémy, včetně IP telefonie.
 
-\section{Úrovně standardu (Tier I-III)}
-Standard DMR rozlišuje celkem 3 úrovně, označované jako \textit{Tier I}, \textit{Tier II} a \textit{Tier III}.
-Úrovně se liší zamýšleným nasazením, licencováním a složitostí síťové architektury.
+\section{Úrovně standardu (Tier~I--III)}
+Standard DMR rozlišuje celkem tři úrovně, označované jako \textit{Tier~I}, \textit{Tier~II} a~\textit{Tier~III}~\cite{etsi-dmr-ai}.
+Úrovně se liší zamýšleným nasazením, licencováním a~složitostí síťové architektury.
 Všechny však vycházejí ze společného rádiového rozhraní.
 
+\textit{Tier~I} je určen pro bezlicenční provoz v~pásmu \qty{446}{\mega\hertz} jako digitální ekvivalent analogových radiostanic PMR446 (Personal Mobile Radio).
+Zařízení této úrovně pracují s~nízkým vyzářeným výkonem (nejvýše \qty{0,5}{\watt}), omezeným počtem kanálů a~striktně bez převaděčů~\cite{dmr-association}.
+Komunikace probíhá přímo mezi stanicemi (\textit{direct mode}) a~hovor běží kontinuálně po jednom kanálu o~šířce \qty{12,5}{\kilo\hertz}.
 
-\textit{Tier I} je určen pro bezlicenční provoz v pásmu 446 MHz jako digitální ekvivalent analogových radiostanic PMR (Personal Mobile Radio).
-Zařízení této úrovně pracují s nízkým vyzářeným výkonem (0.5W), omezeným počtem kanálů a striktně bez převaděčů.
-Komunikace probíhá přímo mezi stanicemi v režimu point to point a provoz hovoru běží kontinuálně po jednom kanálu o šířce pásma 12.5 kHz. 
+\textit{Tier~II} je nejrozšířeněji používanou úrovní standardu a~bude také předmětem této práce. Pokrývá nasazení v~licencovaných pásmech VHF a~UHF
+(standard uvádí rozsah \qtyrange{30}{1000}{\mega\hertz}).
+Využívá dvouslotový časový multiplex (TDMA) v~kanálu o~šířce \qty{12,5}{\kilo\hertz}, díky tomu lze na jednom kmitočtu vést dva nezávislé hovory~\cite{etsi-dmr-ai}. Tier~II podporuje provoz přes převaděče,
+skupinová i~individuální volání, krátké textové zprávy a~paketová data.
 
-
-\textit{Tier II} je nejrozšířeněji používanou úrovní standardu a bude také předmětem této práce. Pokrývá nasazení v licencovaných pásmech VHF a UHF ($\sim$30 MHz - $\sim$1 GHz).
-Využívá dvouslotový časový multiplex (TDMA) v kanálu o šířce 12.5 kHz, díky tomu lze na jednom kmitočtu vést dva nezávislé hovory.  Tier II podporuje provoz přes převaděče,
-skupinová i individuální volání, krátké textové zprávy a paketová data.
-
-
-\textit{Tier III} rozšiřuje Tier II o trunkový provoz. Rádiové kanály v systému nejsou pevně přiřazeny skupinám uživatelů, ale jsou přidělovány dynamicky podle potřeby.
-Řízení zajišťuje vyhrazený řídicí kanál, přes který se stanice registrují do sítě a žádají o přidělení provozního kanálu.
-Tento přístup umožňuje efektivně obsloužit velký počet uživatelů s omezeným počtem kmitočtů a podporuje rozsáhlé sítě s více základnovými stanicemi.
+\textit{Tier~III} rozšiřuje Tier~II o~trunkový provoz. Rádiové kanály v~systému nejsou pevně přiřazeny skupinám uživatelů, ale jsou přidělovány dynamicky podle potřeby.
+Řízení zajišťuje vyhrazený řídicí kanál, přes který se stanice registrují do sítě a~žádají o~přidělení provozního kanálu.
+Tento přístup umožňuje efektivně obsloužit velký počet uživatelů s~omezeným počtem kmitočtů a~podporuje rozsáhlé sítě s~více základnovými stanicemi.
 
 \section{Fyzická vrstva a přístup k médiu}
-Pro přenos informace používá DMR čtyřstavovou frekvenční modulaci 4FSK, kde každý symbol nese 2 bity informace. Modulační rychlost je 4800 symbolů (Baudů) za vteřinu,
-což činí teoretickou přenosovou rychlost 9600 bitů/s. Frekvenční skoky od středu kanálu jsou zaznamenány v následující tabulce:
+Pro přenos informace používá DMR čtyřstavovou frekvenční modulaci 4FSK, kde každý symbol nese \qty{2}{\bit} informace.
+Modulační rychlost je \qty{4800}{\baud} (symbolů za sekundu), což odpovídá hrubé přenosové rychlosti \qty{9600}{\bit\per\second}~\cite{etsi-dmr-ai}.
+Odchylky kmitočtu od středu kanálu pro jednotlivé symboly uvádí tabulka~\ref{tab:dibit}.
 
-\begin{table}[htbp]
-\shorthandoff{-}
+\begin{table}
+\shorthandoff{-}% čeština v babelu dělá z „-“ aktivní znak, což rozbíjí \cmidrule{1-2}
 \centering
-\caption{Mapování symbolů a bitů na odchylky modulace}
+\caption[Mapování dvojic bitů na symboly a odchylky 4FSK]{Mapování dvojic bitů na symboly a~odchylky 4FSK~\cite[tab.~10.3]{etsi-dmr-ai}}
 \label{tab:dibit}
-\begin{tabular}{|c|c|c|c|}
-\hline
-\multicolumn{2}{|c|}{\textbf{Informace}} & \multirow{2}{*}{\textbf{Symbol}} & \multirow{2}{*}{\textbf{4FSK frekvenční odchylka [kHz]}} \\
-\cline{1-2}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\multicolumn{2}{c}{\textbf{Informace}} & \multirow{2}{*}{\textbf{Symbol}} & \multirow{2}{*}{\textbf{Odchylka 4FSK [kHz]}} \\
+\cmidrule(r){1-2}
 \textbf{Bit 1} & \textbf{Bit 0} & & \\
-\hline
-0 & 1 & $+3$ & $+1{,}944$ kHz \\
-\hline
-0 & 0 & $+1$ & $+0{,}648$ kHz \\
-\hline
-1 & 0 & $-1$ & $-0{,}648$ kHz \\
-\hline
-1 & 1 & $-3$ & $-1{,}944$ kHz \\
-\hline
+\midrule
+0 & 1 & $+3$ & $+1{,}944$ \\
+0 & 0 & $+1$ & $+0{,}648$ \\
+1 & 0 & $-1$ & $-0{,}648$ \\
+1 & 1 & $-3$ & $-1{,}944$ \\
+\bottomrule
 \end{tabular}
 \end{table}
 
-Šířka jednoho kanálu je 12,5 kHz, kde jeden kanál může obsloužit dva uživatele současně díky dvouslotovému časovému multiplexu TDMA
-(Time Division Multiple Access). Střída (duty cycle) stanice je tak pouze 50\%, což má za následek vyšší energetickou efektivitu.
+Šířka jednoho kanálu je \qty{12,5}{\kilo\hertz}, přičemž jeden kanál může díky dvouslotovému časovému multiplexu TDMA
+(Time Division Multiple Access) obsloužit dva uživatele současně. Střída (\textit{duty cycle}) vysílání stanice je tak pouze \qty{50}{\percent}, což má za následek vyšší energetickou efektivitu.
 
-\section{Struktura rámců a signalizace}
-\ldots
+\section{Struktura rámců}
+\label{sec:ramce}
+Rádiové rozhraní DMR je rozděleno na časové sloty o~délce \qty{30}{\milli\second}. Dva sloty, číslované 1 a~2, tvoří TDMA rámec o~délce
+\qty{60}{\milli\second} kde~v~každém slotu se přenáší jeden \textit{burst} o~264 bitech, který zabere \qty{27,5}{\milli\second}~\cite{etsi-dmr-ai}.
+Ve směru od převaděče vysílá základnová stanice nepřetržitě a~zbylé \qty{2,5}{\milli\second} mezi bursty vyplňuje krátký kanál CACH \textit{(Common Announcement Channel)}. Ten mimo jiné
+oznamuje, ke kterému slotu burst patří a~zda je příslušný kanál volný. Ve směru k~převaděči vysílá každá stanice jen ve svém slotu a~stejně dlouhá
+mezera slouží jako ochranný interval (obrázek~\ref{fig:tdma}).
+
+\begin{figure}
+\centering
+\includegraphics[width=\linewidth]{etsi-fig4-2-tdma}
+\caption[Časová struktura TDMA rámce DMR]{Časová struktura TDMA rámce DMR. Převzato z~\cite[obr.~4.2]{etsi-dmr-ai}.}
+\label{fig:tdma}
+\end{figure}
+
+Norma rozlišuje dva základní typy burstů. \textbf{Hlasový burst} nese dvakrát 108 bitů výstupu vokodéru, tedy \qty{60}{\milli\second} řeči
+ve třech rámcích po 72 bitech. Uprostřed burstu leží 48bitové pole se synchronizačním vzorem SYNC, nebo s~vloženou signalizací~\cite{etsi-dmr-ai}.
+\textbf{Datový a~řídicí burst} nese 196 informačních bitů a~pole \textit{Slot Type} s~datovým typem, podle kterého přijímač pozná, zda jde
+například o~zahájení hovoru, jeho ukončení, řídicí zprávu, nebo paketová data. Oba typy burstů nesou také čtyřbitový barevný kód (\textit{Colour Code}),
+který odlišuje převaděče pracující na stejném kmitočtu. K~adresaci stanic se barevný kód nepoužívá~\cite{etsi-dmr-ai}.
+
+Hlas se přenáší v~superrámcích o~šesti burstech A~až~F, které trvají \qty{360}{\milli\second}. Synchronizační vzor nese jen burst A, v~burstech B
+až F je místo něj vložená signalizace, ve které se po částech přenáší informace o~probíhajícím hovoru~\cite{etsi-dmr-ai}. Stanice, která se k~hovoru
+připojí až v~jeho průběhu, se tak o~něm dozví nejpozději v~následujícím superrámci.
+
+Každý hlasový hovor začíná datovým burstem \textit{Voice LC Header} a~končí burstem \textit{Terminator with LC} (obrázek~\ref{fig:hovor}). Oba nesou
+zprávu Link Control, která určuje druh hovoru a~u~hlasového hovoru obsahuje adresu volaného a~volajícího~\cite{etsi-dmr-ai}. Adresaci
+se podrobněji věnuje sekce~\ref{sec:adresace}.
+
+\begin{figure}
+\centering
+\includegraphics[width=\linewidth]{etsi-fig5-4-call}
+\caption[Zahájení hlasového hovoru hlavičkou LC]{Zahájení hlasového hovoru burstem \textit{Voice LC Header} (\textit{LC Hdr}), po kterém následují hlasové superrámce. Převzato z~\cite[obr.~5.4]{etsi-dmr-ai}.}
+\label{fig:hovor}
+\end{figure}
+
+\section{Signalizace}
+\label{sec:signalizace}
+Signalizací se v~DMR rozumí všechny řídicí informace, které nejsou samotným hlasem ani uživatelskými daty: kdo vysílá a~komu, jaký typ hovoru
+probíhá, nebo zda je volaná stanice dostupná. Pro hlasový provoz jsou podstatné dva typy zpráv. Zpráva \textit{Full Link Control} (dále LC)
+popisuje probíhající hovor a~blok CSBK (\textit{Control Signalling BlocK}) slouží k~samostatným řídicím výměnám. Obě se přenášejí v~datových
+burstech, zpráva LC navíc ve vložené signalizaci hlasových burstů~\cite{etsi-dmr-ai}.
+
+Zpráva LC má 72 bitů a~pro hlasový hovor má strukturu podle tabulky~\ref{tab:lc}. Šestibitový operační kód FLCO (\textit{Full LC Opcode})
+určuje, zda jde o~skupinový, nebo individuální hovor, a~identifikátor FID (\textit{Feature set ID}) sadu funkcí, ze které zpráva pochází.
+Standardní sadě odpovídá FID~=~0, vyšší hodnoty jsou vyhrazeny výrobcům pro jejich proprietární zprávy~\cite{etsi-dmr-ai}. Pro most jsou
+nejdůležitější obě 24bitové adresy, ze kterých lze určit volajícího i~volaného, a~volby služby, například příznak tísňového volání nebo
+šifrování~\cite{etsi-dmr-services}.
+
+\begin{table}
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\caption[Struktura zprávy LC pro hlasový hovor]{Struktura zprávy LC pro hlasový hovor~\cite{etsi-dmr-services}}
+\label{tab:lc}
+\begin{tabularx}{\textwidth}{@{} l c L @{}}
+\toprule
+\textbf{Pole} & \textbf{Délka [bit]} & \textbf{Význam} \\
+\midrule
+PF (\textit{Protect Flag})  & 1  & Vyhrazeno, nastaveno na 0 \\
+R                           & 1  & Rezervováno \\
+FLCO                        & 6  & 000000 skupinový, 000011 individuální hovor \\
+FID                         & 8  & Sada funkcí, 0 pro standardní sadu \\
+Volby služby                & 8  & Např. tísňové volání, šifrování, priorita \\
+Cílová adresa               & 24 & ID skupiny nebo volané stanice \\
+Zdrojová adresa             & 24 & ID volající stanice \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+V~burstech \textit{Voice LC Header} a~\textit{Terminator with LC} je LC chráněna kódem Reed--Solomon (12,9). Ve vložené signalizaci se k~ní
+přidá jen pětibitový kontrolní součet a~zakódovaná zpráva se rozdělí do burstů B až E jednoho superrámce. Burst A nese synchronizační vzor
+a~burst F zůstává ve směru k~převaděči prázdný (obrázek~\ref{fig:vlozena}). Začátek, pokračování a~konec zprávy označují bity LCSS v~poli
+EMB~\cite{etsi-dmr-ai}. Přijímač tak zná celou zprávu LC nejpozději po jednom superrámci, i~když zmešká úvodní hlavičku.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.85\linewidth]{etsi-fig7-6-superframe}
+\caption[Vložená signalizace LC v~hlasovém superrámci]{Rozdělení zprávy LC do vložené signalizace burstů B až E hlasového superrámce ve směru k~převaděči. Převzato z~\cite[obr.~7.6]{etsi-dmr-ai}.}
+\label{fig:vlozena}
+\end{figure}
+
+Blok CSBK má 96 bitů a~vejde se do jediného datového burstu. Slouží ke krátkým výměnám bez hlasu, například k~ověření dostupnosti volané
+stanice před individuálním voláním~\cite{etsi-dmr-services}. Stejně jako LC začíná operačním kódem, zde CSBKO (\textit{CSBK Opcode}),
+a~identifikátorem FID. Následuje 64 bitů dat a~16bitový CRC~\cite{etsi-dmr-ai}. Strukturu bloku na příkladu žádosti o~ověření dostupnosti
+ukazuje tabulka~\ref{tab:csbk}. Podobně jako LC nese adresy volaného i~volajícího.
+
+\begin{table}
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\caption[Struktura bloku CSBK pro ověření dostupnosti stanice]{Struktura bloku CSBK pro ověření dostupnosti stanice~\cite{etsi-dmr-ai,etsi-dmr-services}}
+\label{tab:csbk}
+\begin{tabularx}{\textwidth}{@{} l c L @{}}
+\toprule
+\textbf{Pole} & \textbf{Délka [bit]} & \textbf{Význam} \\
+\midrule
+LB (\textit{Last Block})    & 1  & Poslední blok, u~samostatného CSBK vždy 1 \\
+PF (\textit{Protect Flag})  & 1  & Vyhrazeno, nastaveno na 0 \\
+CSBKO                       & 6  & Typ zprávy, zde žádost o~ověření dostupnosti \\
+FID                         & 8  & Sada funkcí, 0 pro standardní sadu \\
+Volby služby                & 8  & Obdobně jako u~zprávy LC \\
+R                           & 8  & Rezervováno \\
+Cílová adresa               & 24 & ID volané stanice \\
+Zdrojová adresa             & 24 & ID volající stanice \\
+CRC                         & 16 & Kontrolní součet celého bloku \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Z~pohledu propojení s~telefonní ústřednou je podstatné, že informace o~začátku a~konci hovoru i~o~jeho účastnících se přenáší v~samostatných
+burstech a~ve vložené signalizaci, odděleně od hlasových dat. Lze je tedy zpracovat bez znalosti hlasového kodeku. Ze zprávy LC most zjistí,
+kdo a~komu volá, a~může ji převést na signalizaci telefonního hovoru. V~opačném směru musí sám sestavit platné bursty \textit{Voice LC Header}
+a~\textit{Terminator with LC} i~vloženou signalizaci v~hlasových burstech. Jeden ze způsobů jak se tyto bursty přenášejí IP sítí popisuje
+sekce~\ref{sec:homebrew}.
+
 
 \section{Hlasové služby}
-\ldots
+\label{sec:hlas}
+Norma rozlišuje primární hlasové služby, tedy skupinové a~individuální volání,
+a~doplňkové služby, mezi které patří například volání všech stanic. Povinná je pouze signalizace, kterou stanice oznamuje, že danou funkci
+nepodporuje. Všechny ostatní služby jsou volitelné~\cite{etsi-dmr-services}.
+Hlasová komunikace přitom probíhá stejně jako u~analogových radiostanic po jednotlivých promluvách: uživatel stiskne tlačítko PTT
+(\textit{Push-To-Talk}), promluví a~tlačítko uvolní.
 
-\section{Adresace a typy volání}
-\ldots
+Hovor se skládá z~jednotlivých promluv oddělených intervaly \textit{call hang time}~\cite{etsi-dmr-ai}. Konec každé promluvy označuje datový burst
+s~datovým synchronizačním vzorem, který následuje hned po posledním hlasovém superrámci (obrázek~\ref{fig:konec}). Během intervalu call hang time
+vysílá převaděč zprávy \textit{Terminator with LC} s~adresami probíhajícího hovoru a~označuje kanál jako obsazený. Ostatní stanice tak do kanálu
+nevysílají, pokud nejsou účastníky hovoru. Po jeho uplynutí může převaděč ještě nějakou dobu zůstat aktivní (\textit{channel hang time}), kanál už ale
+označuje jako volný~\cite{etsi-dmr-ai}. Účastníci hovoru tak mohou odpovídat bez toho, aby se hovor musel znovu navazovat.
+
+\begin{figure}
+\centering
+\includegraphics[width=\linewidth]{etsi-fig5-8-term}
+\caption[Ukončení promluvy datovým burstem]{Ukončení promluvy datovým burstem (\textit{Data/Cntrl}) s~datovým synchronizačním vzorem. Převzato z~\cite[obr.~5.8]{etsi-dmr-ai}.}
+\label{fig:konec}
+\end{figure}
+
+Při \textbf{skupinovém volání} volá jeden uživatel předem definovanou skupinu a~všichni její členové se navzájem slyší. Hovor začíná hlavičkou
+\textit{Voice LC Header}, která oznámí, které skupině je určen~\cite{etsi-dmr-services}. \textbf{Individuální volání} lze sestavit dvěma způsoby.
+Při metodě OACSU (\textit{Off Air Call SetUp}) nejprve volající stanice krátkou řídicí zprávou ověří, zda je volaná stanice dostupná, ta automaticky
+odpoví potvrzením a~teprve potom začne hlasový přenos. Metoda PATCS (\textit{Press And Talk Call Setup}) ověření vynechává a~hlas se vysílá rovnou.
+\textbf{Volání všech stanic} je jednosměrné a~v~režimu s~převaděčem nemá call hang time, aby se omezily kolize stanic, které by se pokusily
+odpovědět~\cite{etsi-dmr-services}. Jak se jednotlivé typy volání adresují, popisuje sekce~\ref{sec:adresace}.
+
+V~režimu s~převaděčem začne převaděč po přijetí hlavičky Voice LC Header v~daném slotu hovor opakovat do odchozího směru: nejprve hlavičku
+a~potom průběžně jednotlivé hlasové bursty. Délku jedné promluvy omezuje časovač; po jeho vypršení stanice přestane vysílat, dokud uživatel
+neuvolní a~znovu nestiskne PTT~\cite{etsi-dmr-services}.
+
+Pro propojení s~telefonní ústřednou je podstatný rozdíl mezi oběma druhy hovoru. Telefonní hovor je plně duplexní a~trvá od přijetí až do zavěšení,
+kdežto hovor v~DMR je sledem poloduplexních promluv, mezi kterými kanál drží jen interval call hang time. Most mezi oběma systémy proto musí
+rozhodovat, kdy otočit směr přenosu, a~jak dlouho po skončení promluvy udržovat telefonní spojení.
+
+
+\section{Adresace}
+\label{sec:adresace}
+Každá zpráva LC nese dvě 24bitové adresy, označované jako DMR ID. Zdrojová adresa je vždy individuální adresou vysílající stanice, cílová
+adresa podle typu hovoru označuje buď skupinu, nebo jednotlivou stanici~\cite{etsi-dmr-ai}. Skupinové a~individuální adresy tvoří dva
+oddělené adresní prostory. Stejné číslo tak může označovat skupinu i~stanici a~o~jeho významu rozhoduje až operační kód FLCO
+(tabulka~\ref{tab:lc}). Přehled adresního prostoru uvádí tabulka~\ref{tab:adresy}. Hodnota 0 není platnou adresou a~zbylé rozsahy jsou
+vyhrazeny pro budoucí rozšíření.
+
+\begin{table}
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\caption[Adresní prostor DMR]{Adresní prostor DMR~\cite[tab.~A.1]{etsi-dmr-ai}}
+\label{tab:adresy}
+\begin{tabularx}{\textwidth}{@{} l l L @{}}
+\toprule
+\textbf{Rozsah (hex)} & \textbf{Název} & \textbf{Účel} \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Skupinové adresy}} \\
+\addlinespace[2pt]
+\texttt{000001}--\texttt{FFFCDF} & \textit{Talkgroup ID}      & Běžné skupiny stanic \\
+\texttt{FFFFE0}--\texttt{FFFFEF} & \textit{Unaddressed ID}    & Speciální neadresované skupiny \\
+\texttt{FFFFF0}--\texttt{FFFFFF} & \textit{All talkgroup ID}  & Skupiny zahrnující všechny stanice \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Individuální adresy}} \\
+\addlinespace[2pt]
+\texttt{000001}--\texttt{FFFCDF} & \textit{Unit ID}           & Běžné stanice \\
+\texttt{FFFEE0}--\texttt{FFFEEF} & \textit{System gateway ID} & Brány do jiných sítí, např. PBX, PSTN \\
+\texttt{FFFEF0}--\texttt{FFFFEF} & \textit{Custom}            & K~volnému využití \\
+\texttt{FFFFF0}--\texttt{FFFFFF} & \textit{All unit ID}       & Adresy všech stanic \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Typy volání popsané v~sekci~\ref{sec:hlas} se v~adresaci projeví kombinací operačního kódu a~cílové adresy. Při skupinovém volání nese zpráva LC skupinový operační kód a~ID
+skupiny, při individuálním volání individuální operační kód a~ID volané stanice. Volání všech stanic používá některou ze speciálních adres
+na konci adresního prostoru. Systém bez jejich dělení na oddíly používá pro oslovení všech stanic adresu \texttt{FFFFFF}~\cite{etsi-dmr-ai}.
+
+Pro připojení telefonní ústředny norma nabízí rozsah \textit{System gateway ID}, ve kterém výslovně počítá s~branami do pobočkové
+ústředny (PBX) a~veřejné telefonní sítě (PSTN)~\cite{etsi-dmr-ai}. Ústředna by tak v~síti DMR vystupovala jako jeden adresovatelný
+účastník. Tato práce ale volí jiný přístup. Ústředna se do sítě BrandMeister připojí stejným způsobem jako osobní hotspot, tedy malá
+radiostanice, přes kterou se radioamatér připojuje k~síti (sekce~\ref{sec:homebrew}). Pro síť pak ústředna není koncovou stanicí, ale
+dalším přístupovým bodem, přes který hovory do sítě vstupují a~ze sítě vystupují.
+
+Norma neurčuje, jak se jednotlivé adresy přidělují. V~profesionálních sítích je přiděluje provozovatel, v~radioamatérských sítích se
+ale používají celosvětově jednotná ID, která vydává služba RadioID.net. Osobní ID radioamatéra má sedm číslic a~začíná kódem země
+odvozeným od mobilního kódu země MCC, pro Českou republiku je to 230~\cite{bm-czech}. Veřejný převaděč dostává vlastní šestimístné ID,
+hotspot žádné samostatné ID nepotřebuje. Používá osobní ID svého majitele doplněné o~dvoumístnou příponu, první hotspot tedy
+příponu 01, další 02 a~tak dále~\cite{bm-dmr-id}. Takové ID dostane i~ústředna, a~je tak přímo svázána s~osobním ID a~koncesí
+svého provozovatele.
+
+Devítimístné ID hotspotu je větší než 16\,777\,215, tedy než největší číslo, které se vejde do 24 bitů. Na rádiovém rozhraní se proto
+objevit nemůže a~ve zprávě LC jsou i~nadále jen adresy stanic a~skupin. ID hotspotu slouží pouze k~identifikaci připojení k~síti.
+V~protokolu Homebrew je proto uvedeno v~samostatném čtyřbajtovém poli každého paketu~\cite{homebrew-protocol}.
+
+Stejnou logikou jako ID stanic se v~síti BrandMeister číslují i~skupiny. Celostátní skupinou pro Českou republiku je TG~230, pro Čechy
+TG~2301 a~pro Moravu TG~2302~\cite{bm-czech}. Hotspot přitom nepřijímá provoz všech skupin v~síti, ale jen těch, které jsou na
+něm připojené. Statickou skupinu nastaví majitel hotspotu na zvoleném slotu natrvalo. U~jednoslotového hotspotu se navíc aktivuje
+každá skupina, na které uživatel promluví, a~zůstane připojená, dokud nepromluví na jiné skupině~\cite{bm-talkgroups}. Které
+skupiny se do ústředny dostanou, tedy určí nastavení jejích statických skupin, případně aktivace skupiny z~telefonní strany.
+
+Pro most z~toho plyne přímé mapování obou systémů. DMR ID volající stanice lze v~ústředně Asterisk použít jako identifikaci volajícího
+a~skupinový hovor odpovídá konferenci, do které se mohou zapojit všichni účastníci připojení k~dané skupině. Obě adresy i~příznak
+skupinového nebo individuálního volání jsou k~dispozici už ve zprávě LC na začátku hovoru. Opačný směr je složitější. Účastníci telefonní
+strany vlastní DMR ID nemají, ale hovor, který ústředna do sítě vyšle, musí ve zprávě LC nést platnou zdrojovou adresu. Jakou adresu
+pro ně použít a~jak z~rádiové strany oslovit konkrétního účastníka telefonní sítě, řeší kapitola~\ref{chap:navrh}.
 
 \section{Hlasový kodek AMBE+2}
-\ldots
+\label{sec:ambe}
+Samotná norma DMR hlasový kodek nepředepisuje. Vymezuje jen takzvaný \textit{vocoder socket}, tedy 216 bitů v~každém hlasovém burstu,
+které nesou \qty{60}{\milli\second} komprimované řeči~\cite{etsi-dmr-ai}. V~praxi se v~DMR používá kodek AMBE+2 firmy Digital Voice
+Systems, Inc. (DVSI) s~rychlostí \qty{3,6}{\kilo\bit\per\second}, stejně jako v~dalších standardech uvedených v~tabulce~\ref{tab:digi-standardy}.
 
-\section{Datové služby}
-\ldots
+AMBE+2 patří do rodiny vokodérů MBE (\textit{Multi-Band Excitation}). Na rozdíl od běžných telefonních kodeků nepřenáší tvar zvukové
+vlny, ale jen parametry modelu řeči, tedy výšku základního tónu, znělost v~jednotlivých kmitočtových pásmech a~hlasitost,
+ze kterých přijímač řeč znovu syntetizuje. Díky tomu vystačí s~velmi nízkou přenosovou rychlostí. Pracuje se vzorkovacím
+kmitočtem \qty{8}{\kilo\hertz} a~s~rámci o~délce \qty{20}{\milli\second}. Každý rámec obsahuje 49 bitů řeči a~23 bitů ochrany proti
+chybám~\cite{us8359197}. Tři takové rámce o~72 bitech tvoří obsah jednoho hlasového burstu (sekce~\ref{sec:ramce} a~tabulka~\ref{tab:ambe}).
+
+\begin{table}
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\caption[Parametry kodeku AMBE+2 v~DMR]{Parametry kodeku AMBE+2 v~DMR~\cite{us8359197,etsi-dmr-ai}}
+\label{tab:ambe}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Parametr} & \textbf{Hodnota} \\
+\midrule
+Vzorkovací kmitočet               & \qty{8}{\kilo\hertz} \\
+Délka rámce                       & \qty{20}{\milli\second} \\
+Bity řeči v~rámci                 & 49 (\qty{2450}{\bit\per\second}) \\
+Bity ochrany proti chybám v~rámci & 23 (\qty{1150}{\bit\per\second}) \\
+Celkem v~rámci                    & 72 (\qty{3600}{\bit\per\second}) \\
+Rámců v~jednom hlasovém burstu    & 3 (\qty{60}{\milli\second} řeči) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+AMBE+2 je proprietární a~patentovaný kodek. DVSI jej poskytuje výrobcům buď jako softwarovou knihovnu na základě licence, nebo
+v~podobě hardwarových vokodérů~\cite{dvsi-ambe2}. Výrobce radiostanice tedy kodek licencuje a~licence je zahrnuta v~ceně čipu nebo zařízení.
+
+Patent ale platí vždy jen na území státu, pro který byl udělen. Zda je použití kodeku omezeno patentem, proto záleží na tom, kde
+se kodek používá. Klíčovým patentem pro AMBE+2 je americký patent na vokodér s~rychlostí \qty{3600}{\bit\per\second}. Byl přihlášen
+v~roce 2003, udělen až v~roce 2013 a~díky prodloužení doby platnosti chrání kodek v~USA až do 20.~května 2028~\cite{us8359197}.
+Evropská přihláška téže patentové rodiny byla podána v~březnu 2004. Protože evropský patent může platit nejvýše
+20 let od podání přihlášky, skončila tato ochrana v~Evropě, a~tedy i~v~České republice, nejpozději v~březnu 2024~\cite{ep1465158}.
+
+Konec patentové ochrany navíc neznamená, že lze kodek volně používat v~jakékoli podobě. Patent chrání samotný postup kódování,
+konkrétní implementace jsou ale chráněny také autorským právem. Softwarové knihovny DVSI ani kód vokodéru převzatý například
+z~firmwaru radiostanic proto nelze bez licence použít ani tam, kde patenty už neplatí. Bez licence DVSI tak v~Evropě připadá
+v~úvahu jen nezávislá implementace kodeku, jakou je například otevřená knihovna mbelib.
+
+Pro most je kodek zásadní překážkou. Ústředna Asterisk pracuje s~běžnými telefonními kodeky a~AMBE+2 nepodporuje.
+Síť BrandMeister přitom hlas nepřekódovává a~rámce AMBE+2 přenáší v~paketech protokolu Homebrew beze změny. Most proto musí řeč
+převádět mezi AMBE+2 a~telefonním kodekem v~obou směrech. Legalitě využití vokodéru pro účely práce se podrobněji věnuje kapitola~\ref{chap:regule}.
 
 % --- ASTERISK
 \chapter{Telefonní sítě a Asterisk}
-\ldots
+\label{chap:asterisk}
+
+Telefonní síť je na rozdíl od rádiových sítí postavena na plně duplexním spojení dvou účastníků, které
+trvá od přihlášení volaného až do zavěšení. Právě v~tom se nejvíce liší od DMR, kde hovor tvoří sled poloduplexních promluv
+(viz sekce~\ref{sec:hlas}). Aby bylo možné oba systémy propojit, je potřeba znát i~druhou stranu mostu, tedy to, jak telefonní síť
+hovory sestavuje, jak přenáší hlas a~jak funguje ústředna, se kterou bude most spolupracovat.
+
+\section{Od analogové telefonie k VoIP}
+\label{sec:pstn}
+Veřejná telefonní síť (PSTN, \textit{Public Switched Telephone Network}) vznikla jako síť s~přepojováním okruhů. Pro každý hovor se mezi
+oběma účastníky sestaví samostatná cesta, která je po celou dobu hovoru vyhrazena pouze pro něj. Analogové telefony jsou k~ústředně
+dodnes připojeny dvoudrátovým účastnickým vedením, po kterém se přenáší hlas v~pásmu přibližně
+\qtyrange{300}{3400}{\hertz} i~veškerá signalizace~\cite[příl.~A]{madsen2013}. Ruční přepojování spojovatelkami postupně nahradily
+elektromechanické a~později elektronické automatické ústředny.
+
+Zásadní změnou byla digitalizace. Hlas se v~ústředně převádí pulzně kódovou modulací (PCM) na digitální signál s~rychlostí
+\qty{64}{\kilo\bit\per\second}, který tvoří základní kanál digitální telefonní sítě~\cite{itu-g711}. Mezi ústřednami se tyto kanály sdružují
+časovým multiplexem do vyšších přenosových systémů. Digitalizace se postupně rozšířila až k~účastníkovi v~podobě sítě ISDN 
+(\textit{Integrated Services Digital Network}), ve které je digitální celá cesta od telefonu k~telefonu~\cite[příl.~A]{madsen2013}.
+
+Posledním krokem je IP telefonie (VoIP), která místo vyhrazených okruhů přenáší hlas v~paketech po datové síti. Spojení už neexistuje
+jako fyzická cesta, ale jen jako dohoda koncových bodů o~tom, kam a~v~jakém formátu posílat pakety s~hlasem. Ve firmách a~institucích
+přitom od počátku slouží pobočkové ústředny (PBX, \textit{Private Branch Exchange}), které propojují vnitřní linky mezi sebou i~s~veřejnou
+sítí. Právě tuto roli dnes často plní softwarové ústředny, jako je Asterisk~\cite[kap.~1]{madsen2013}.
+
+\section{Signalizace v~telefonních sítích}
+\label{sec:tel-signalizace}
+Signalizace v~telefonní síti zajišťuje sestavení, udržení a~ukončení hovoru. Rozlišuje se signalizace na účastnickém vedení, tedy mezi
+telefonem a~ústřednou, a~signalizace mezi ústřednami navzájem.
+
+Na analogovém účastnickém vedení je signalizace velmi jednoduchá. Zvednutím sluchátka účastník uzavře proudovou smyčku, podle které
+ústředna pozná, že chce volat, a~odpoví mu oznamovacím tónem. Volba čísla se původně přenášela přerušováním smyčky (pulzní volba),
+dnes se používá tónová volba DTMF (\textit{Dual-Tone Multi-Frequency}). Každá klávesa vyšle současně dva tóny odpovídající řádku a~sloupci
+volené klávesy~\cite{itu-q23}. Příchozí hovor ústředna signalizuje střídavým vyzváněcím napětím, na které reaguje zvonek telefonu.
+Přihlášení volaného i~zavěšení se opět projeví změnou stavu smyčky~\cite[příl.~A]{madsen2013}. Signalizace se tak přenáší po stejném vedení jako hlas.
+
+V~digitálních sítích se signalizace od hlasu oddělila a~přenáší se v~podobě samostatných zpráv~\cite[příl.~A]{madsen2013}.
+Stejný princip používá i~IP telefonie, ve které se pro sestavování hovorů nejčastěji používá protokol SIP (\textit{Session Initiation
+Protocol}). Jde o~textový protokol, ve kterém si koncové body vyměňují požadavky a~odpovědi s~číselnými kódy. Účastníci jsou
+v~něm adresováni identifikátorem ve tvaru \texttt{sip:ucastnik@domena} a~telefony se u~ústředny předem registrují zprávou
+REGISTER~\cite{rfc3261}.
+
+Volající zahájí hovor požadavkem INVITE, ve kterém zároveň popíše, jakými kodeky a~na jakou adresu chce přijímat hlas. Volaná strana
+nejprve odpoví průběžnými odpověďmi 100 Trying a~180 Ringing, které volajícímu oznámí, že požadavek zpracovává a~že volaný telefon
+vyzvání. Přihlášení volaného potvrdí konečná odpověď 200 OK s~popisem hlasového spojení druhé strany, kterou volající potvrdí zprávou ACK.
+Hlas se pak přenáší samostatně, mimo signalizaci (sekce~\ref{sec:rtp}). Hovor ukončí ta strana, která zavěsí, požadavkem BYE,
+na který druhá strana odpoví 200 OK~\cite{rfc3261}. Srovnání se signalizací na analogovém účastnickém vedení uvádí
+tabulka~\ref{tab:faze-hovoru}.
+
+\begin{table}
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\caption{Fáze telefonního hovoru a~jejich signalizace}
+\label{tab:faze-hovoru}
+\begin{tabularx}{\textwidth}{@{} l L l @{}}
+\toprule
+\textbf{Fáze} & \textbf{Analogové účastnické vedení} & \textbf{SIP} \\
+\midrule
+Sestavení   & Zvednutí sluchátka, oznamovací tón, volba čísla      & INVITE, 100 Trying \\
+Vyzvánění   & Vyzváněcí napětí u~volaného, vyzváněcí tón volajícímu & 180 Ringing \\
+Přihlášení  & Zvednutí sluchátka volaným                           & 200 OK, ACK \\
+Hovor       & Obousměrný hlasový kanál                             & Hlas v~protokolu RTP \\
+Ukončení    & Zavěšení                                             & BYE, 200 OK \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Oproti hovoru v~DMR má telefonní hovor dvě podstatné odlišnosti. Volaný musí hovor výslovně přijmout, takže se rozlišuje fáze vyzvánění
+a~fáze hovoru, a~po přihlášení je k~dispozici trvalý obousměrný kanál až do zavěšení. Hovor v~DMR naproti tomu začíná rovnou
+první promluvou a~fázi přihlášení zná jen individuální volání s~ověřením dostupnosti (sekce~\ref{sec:hlas}). Most proto musí telefonní
+fáze hovoru na rádiové straně nahradit vlastní logikou.
+
+\section{Přenos hlasu v~IP sítích}
+\label{sec:rtp}
+Základem přenosu hlasu v~telefonii zůstává kodek G.711, tedy pulzně kódová modulace se vzorkovacím kmitočtem \qty{8}{\kilo\hertz}
+a~osmibitovými vzorky s~logaritmickou kompresí. V~Evropě se používá varianta A-law, v~Severní Americe a~Japonsku $\mu$-law~\cite{itu-g711}.
+Vedle něj se v~IP telefonii rozšířil širokopásmový kodek G.722, který při stejné rychlosti \qty{64}{\kilo\bit\per\second} přenáší pásmo
+až do \qty{7}{\kilo\hertz}, díky čemuž zní řeč přirozeněji~\cite[příl.~B]{madsen2013}. Oba kodeky přenášejí přímo tvar zvukové vlny a~ve srovnání
+s~vokodérem AMBE+2 jsou proto výrazně náročnější na přenosovou rychlost (tabulka~\ref{tab:kodeky}).
+
+\begin{table}
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\caption{Srovnání telefonních kodeků s~vokodérem AMBE+2}
+\label{tab:kodeky}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Kodek} & \textbf{Vzorkování} & \textbf{Rychlost} & \textbf{Princip} \\
+\midrule
+G.711   & \qty{8}{\kilo\hertz}  & \qty{64}{\kilo\bit\per\second}  & Kódování tvaru vlny (PCM) \\
+G.722   & \qty{16}{\kilo\hertz} & \qty{64}{\kilo\bit\per\second}  & Kódování tvaru vlny (ADPCM) \\
+AMBE+2  & \qty{8}{\kilo\hertz}  & \qty{3,6}{\kilo\bit\per\second} & Parametrický model řeči \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Zakódovaný hlas se v~IP sítích přenáší protokolem RTP (\textit{Real-time Transport Protocol}) nad UDP. Každý paket RTP nese v~hlavičce
+typ obsahu, pořadové číslo a~časovou značku, podle kterých přijímač pozná ztracené pakety, seřadí pakety doručené v~jiném pořadí a~přehraje
+zvuk ve správném čase. Doprovodný protokol RTCP přenáší statistiky o~kvalitě spojení~\cite{rfc3550}. Jeden paket obvykle nese
+\qty{20}{\milli\second} řeči, u~kodeku G.711 tedy 160 vzorků.
+
+Pakety procházejí sítí s~proměnným zpožděním. Přijímač je proto ukládá do vyrovnávací paměti (\textit{jitter buffer}), která kolísání
+vyrovná za cenu dalšího zpoždění. Celkové zpoždění v~jednom směru by podle doporučení ITU-T nemělo překročit \qty{150}{\milli\second},
+při vyšších hodnotách už účastníci začínají vnímat zhoršení plynulosti rozhovoru~\cite{itu-g114}.
+
+Pro most z~toho plyne nutnost překódování mezi AMBE+2 a~telefonním kodekem. Oba sice pracují se vzorkováním \qty{8}{\kilo\hertz}
+a~s~rámci po \qty{20}{\milli\second}, z~DMR ale přicházejí vždy tři rámce najednou v~jednom burstu každých \qty{60}{\milli\second}
+(sekce~\ref{sec:ramce}). Zpoždění tak vzniká na několika místech: při čekání na celý burst, při překódování a~ve vyrovnávací paměti.
+Tato zpoždění se sčítají, a~každé z~nich je proto nutné udržet co nejmenší, aby celkové zpoždění mostu nepřekročilo uvedenou mez.
+
+\section{Ústředna Asterisk}
+\label{sec:asterisk}
+Asterisk je softwarová telefonní ústředna s~otevřeným zdrojovým kódem, kterou v~roce 1999 začal vyvíjet Mark Spencer ze společnosti
+Digium. Běží především na systému Linux a~zvládá funkce běžných pobočkových ústředen. V~této práci se používá distribuce Asterisku zvaná
+Masterisk, kterou od roku 2005 vyvíjí vedoucí práce Ing. Pavel Troller, CSc.
+Poslední verzí Asterisku, kterou se v~ní rozhodl podporovat, je Asterisk~11. Ten vyšel v~říjnu 2012 jako verze s~dlouhodobou podporou
+a~původní vývojáři jej přestali udržovat v~říjnu 2017~\cite{asterisk-versions}. Novější verze přinesly řadu změn, proto se následující text drží výhradně verze~11, kterou
+popisuje i~použitá příručka~\cite{madsen2013}.
+
+Asterisk se skládá z~jádra a~z~modulů, které se do něj zavádějí za běhu. Jádro zajišťuje základní infrastrukturu, tedy správu kanálů,
+vykonávání dialplanu a~spojování hovorů, zatímco konkrétní funkce dodávají jednotlivé moduly. Jejich hlavní typy shrnuje
+tabulka~\ref{tab:moduly}~\cite[kap.~2]{madsen2013}.
+
+\begin{table}
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\caption[Hlavní typy modulů ústředny Asterisk]{Hlavní typy modulů ústředny Asterisk~\cite[kap.~2]{madsen2013}}
+\label{tab:moduly}
+\begin{tabularx}{\textwidth}{@{} l l L @{}}
+\toprule
+\textbf{Typ modulu} & \textbf{Příklad} & \textbf{Úloha} \\
+\midrule
+Kanálové ovladače     & \texttt{chan\_sip}, \texttt{chan\_dahdi} & Připojení telefonů, linek a~jiných ústředen \\
+Aplikace              & \texttt{app\_dial}, \texttt{app\_confbridge} & Akce volané z~dialplanu, např. spojení hovoru \\
+Překladače kodeků     & \texttt{codec\_alaw}, \texttt{codec\_g722} & Převod hlasu mezi kodeky \\
+Přemosťovací moduly   & \texttt{bridge\_simple}, \texttt{bridge\_softmix} & Spojování a~mixování kanálů \\
+Formáty souborů       & \texttt{format\_wav} & Čtení a~zápis zvukových souborů \\
+Moduly prostředků     & \texttt{res\_agi}, \texttt{res\_rtp\_asterisk} & Sdílené služby, např. AGI nebo RTP \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Každá strana hovoru je v~Asterisku představována \textbf{kanálem}. Kanálový ovladač převádí konkrétní technologii, například signalizační
+protokol IP telefonie nebo analogovou linku, na jednotnou vnitřní podobu, se kterou pracuje jádro. Ve verzi~11 připojuje IP telefony
+ovladač \texttt{chan\_sip}, ústředny Asterisk se mezi sebou propojují vlastním protokolem IAX2 a~klasické telefonní linky obsluhuje
+ovladač \texttt{chan\_dahdi}~\cite[kap.~2]{madsen2013}.
+
+O~tom, co se s~hovorem stane, rozhoduje \textbf{dialplan}. Je uložen v~souboru \texttt{extensions.conf} a~skládá se z~kontextů, ve kterých jsou
+definovány linky (\textit{extensions}) jako posloupnosti kroků. Každý krok volá některou aplikaci, například přijetí hovoru, přehrání
+hlášení nebo spojení s~jiným kanálem~\cite[kap.~6]{madsen2013}. Následující příklad ukazuje testovací službu MilliWatt na lince 13000. Ta přehraje tón o~kmitočtu \qty{1}{\kilo\hertz}, který měl
+na analogových linkách historicky výkon \qty{1}{\milli\watt}, tedy \qty{0}{dBm}.
+
+\begin{verbatim}
+exten => 13000,1,Macro(stdserv,0,"MilliWatt Service")
+exten => 13000,n,Macro(myproceeding)
+exten => 13000,n,Wait(0.5)
+exten => 13000,n,Ringing()
+exten => 13000,n,Answer()
+exten => 13000,n,Milliwatt()
+exten => 13000,n,Hangup()
+\end{verbatim}
+
+Spojení dvou kanálů zajišťuje \textbf{přemostění} (\textit{bridge}). Jádro v~něm předává zvukové rámce mezi kanály, a~pokud každý
+z~nich používá jiný kodek, vloží mezi ně překladač. Překlad probíhá přes vnitřní lineární formát, takže Asterisk dokáže propojit libovolné
+dva kodeky, pro které má k~dispozici překladače~\cite[kap.~2]{madsen2013}. Pro více účastníků slouží konferenční aplikace
+\texttt{ConfBridge}, která zvuk všech účastníků mixuje. Pomocí uživatelských a~konferenčních profilů lze nastavit například ztlumení
+účastníků, označené uživatele, bez kterých konference nezačne, nebo nabídky ovládané tóny DTMF~\cite[kap.~11]{madsen2013}.
+
+Z~pohledu mostu se nabízí přímé mapování. Skupinu DMR lze v~Asterisku zastoupit konferencí \texttt{ConfBridge}, do které se připojí
+telefonní účastníci i~kanál představující provoz dané skupiny. Individuální hovor pak odpovídá běžnému spojení dvou kanálů.
+
+\section{Možnosti rozšíření Asterisku}
+\label{sec:rozsireni}
+Aby mohl Asterisk komunikovat se sítí DMR, potřebuje rozhraní, které umožní řídit hovory a~zároveň v~reálném čase
+přenášet zvuk oběma směry. Ve verzi~11 připadají v~úvahu následující možnosti.
+
+\textbf{Vlastní modul.} Asterisk lze rozšířit modulem napsaným v~jazyce C, který se zavede stejně jako moduly dodávané s~ústřednou.
+Nejvíce možností dává vlastní kanálový ovladač. S~ním by se síť DMR Asterisku jevila jako další technologie, podobně jako IP telefony
+nebo klasické linky, a~ovladač by měl plnou kontrolu nad signalizací i~nad zvukem~\cite[kap.~2]{madsen2013}. Nevýhodou je náročnější
+vývoj a~úzká vazba na vnitřní rozhraní konkrétní verze Asterisku.
+
+\textbf{Rozhraní AMI} (\textit{Asterisk Manager Interface}) je textový protokol, přes který se externí program připojí k~běžící ústředně.
+Dostává od ní události o~kanálech a~hovorech a~může jí posílat akce, kterými například zahájí, přesměruje nebo ukončí hovor. Přenos zvuku
+však AMI neumožňuje~\cite[kap.~20]{madsen2013}.
+
+\textbf{Rozhraní AGI} (\textit{Asterisk Gateway Interface}) dovoluje z~dialplanu spustit externí program, který pak řídí kanál pomocí
+textových příkazů. Program může běžet jako místní proces, nebo jako síťová služba v~režimu FastAGI. Varianta EAGI navíc zpřístupňuje
+zvuk přicházející z~kanálu, ovšem jen v~tomto jednom směru, takže zvuk zpět do kanálu touto cestou předat nelze~\cite[kap.~21]{madsen2013}.
+
+\textbf{Externí koncový bod.} Most může běžet jako samostatná aplikace, která se k~Asterisku připojí stejně jako běžný telefon nebo jiná
+ústředna, tedy některým z~protokolů IP telefonie podporovaných kanálovými ovladači~\cite[kap.~2]{madsen2013}. Asterisk pak most vidí
+jako obyčejného účastníka, aplikace ale musí sama implementovat zvolený protokol včetně přenosu hlasu.
+
+Obousměrný přenos zvuku v~reálném čase nabízí jen vlastní kanálový ovladač nebo
+externí koncový bod. Rozhraní AMI a~AGI k~jeho realizaci nestačí. Výběrem konkrétního řešení se dále zabývá kapitola~\ref{chap:navrh}.
 
 % --- NÁVRH
 \chapter{Návrh řešení spolupráce systému Asterisk s protokolem DMR}
+\label{chap:navrh}
 \ldots
 
 \section{Existující řešení propojení telefonie a rádia}
-\ldots
+\label{sec:existujici}
+Norma DMR s~propojením rádiové sítě a~telefonní ústředny počítá a~vyhrazuje pro něj rozsah adres \textit{System gateway ID}
+(sekce~\ref{sec:adresace}), samotnou realizaci ale ponechává na výrobcích. Radioamatéři propojení řeší komunitními projekty
+s~otevřeným zdrojovým kódem, z~nichž většina je postavena právě na ústředně Asterisk. Jednotlivé projekty přitom zajišťují jen část
+propojení.
+
+\subsection{Radioamatérské VoIP sítě}
+V~radioamatérské komunitě vzniklo několik telefonních sítí VoIP určených pro radioamatéry. Člen takové sítě dostane vlastní telefonní
+číslo, ke kterému připojí IP telefon nebo softwarového klienta, a~může volat ostatním členům. Sítě obvykle provozují dobrovolníci a~jednotlivé
+sítě bývají navzájem propojené trunky. Jednou z~nejznámějších byla síť Hamshack Hotline, která fungovala v~letech 2018 až 2025 na serverech po celém světě
+a~v~době největšího rozmachu měla přes 7\,000 připojení. Provoz ukončila 29.~srpna 2025~\cite{hamshack-farewell}.
+
+Dnes takovou službu nabízí například síť Hams Over IP (HOIP), kterou jako dobrovolníci provozují radioamatéři z~celého světa. Člen může
+na svou linku připojit až deset koncových zařízení a~má k~dispozici telefonní seznam ostatních členů i~konferenční místnosti pro jednotlivce,
+kluby a~skupiny. Vlastní ústřednu lze s~HOIP propojit trunkem protokolu SIP nebo IAX2~\cite{hoip-about}. Trunky je síť HOIP propojena i~se
+sedmi dalšími sítěmi stejného charakteru, kde členové všech těchto sítí se tak mohou navzájem dovolat~\cite{hoip-linked}.
+
+Síť HOIP je postavena na ústředně Asterisk se správcovským rozhraním FreePBX. Pro tuto práci je zajímavá její služba rádiových linek
+(\textit{RF links}). Za rádiovou linkou není telefon, ale uzel sítě AllStarLink s~připojenou radiostanicí nebo převaděčem. Ústředna HOIP
+volá uzel protokolem IAX2 a~v~dialplanu uzlu hovor převezme aplikace \texttt{app\_rpt}, která jej spojí s~rádiovým kanálem~\cite{hoip-rf-links}.
+Účastník tak může telefonem mluvit do provozu na převaděči. Samotné rádiové rozhraní ale HOIP neřeší a~spoléhá na síť AllStarLink.
+
+\subsection{AllStarLink}
+Název AllStarLink (ASL) označuje dvě věci: distribuci ústředny Asterisk určenou pro rádiové uzly a~síť, kterou tyto uzly tvoří.
+Základem distribuce je aplikace \texttt{app\_rpt}, která řídí připojenou radiostanici, obvykle přes zvukovou kartu, a~propojuje uzly
+navzájem protokolem IAX2. Původní verze ASL běžely na Asterisku~1.4, současná verze ASL3 byla převedena na Asterisk~20~\cite{asl3}.
+
+Telefonního účastníka připojí k~uzlu dialplan, který hovor předá aplikaci \texttt{app\_rpt} s~volbou režimu. V~režimu \textit{Phone Control}
+má účastník plný přístup k~uzlu a~vysílání do rádia ovládá funkcí PTT, kterou vyvolá volbou z~klávesnice telefonu. Doplňkovým parametrem
+lze zapnout hlasové ovládání VOX. V~režimu \textit{Dumb Phone Control} je naopak
+vysílač klíčován po celou dobu hovoru~\cite{asl-dialplan}. Rádiové linky sítě HOIP používají režim Phone Control~\cite{hoip-rf-links}.
+Rozdíl mezi poloduplexním rádiovým kanálem a~duplexním telefonním hovorem tak AllStarLink řeší tím, že se telefonní
+účastník chová jako další radiostanice s~vlastním tlačítkem PTT.
+
+\subsection{DVSwitch}
+Síť AllStarLink přenáší analogový zvuk. Pro propojení s~digitálními sítěmi slouží sada programů DVSwitch, která kromě DMR podporuje
+i~další digitální režimy, například System Fusion nebo NXDN. Most mezi uzlem ASL a~sítí DMR tvoří dva programy, které si data
+předávají přes UDP (obrázek~\ref{fig:dvswitch}). \textbf{MMDVM\_Bridge} se k~síti DMR připojuje stejně jako hotspot, tedy pod
+osobním DMR ID provozovatele s~dvoumístnou příponou. \textbf{Analog\_Bridge} převádí hlas mezi rámci AMBE+2 a~nekomprimovaným zvukem PCM,
+který si s~uzlem ASL vyměňuje přes kanálový ovladač \texttt{chan\_usrp}~\cite{dvswitch-ab}.
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[
+	font=\small,
+	blok/.style={draw, rounded corners=2pt, align=center, minimum height=1.1cm, text width=2.6cm, font=\footnotesize},
+	spoj/.style={Latex-Latex, thick},
+	popis/.style={font=\footnotesize, inner sep=1.5pt},
+]
+\node[blok] (tel)  at (-0.3,0)    {Telefon};
+\node[blok] (hoip) at (4.5,0)     {Ústředna VoIP sítě\\(Asterisk)};
+\node[blok] (asl)  at (9.0,0)     {Uzel AllStarLink\\(Asterisk, \texttt{app\_rpt})};
+\node[blok] (ab)   at (9.0,-2.6)  {Analog\_Bridge};
+\node[blok] (mb)   at (4.5,-2.6)  {MMDVM\_Bridge};
+\node[blok] (bm)   at (-0.3,-2.6) {Síť DMR};
+\draw[spoj] (tel)  -- node[popis, above=2pt] {SIP} (hoip);
+\draw[spoj] (hoip) -- node[popis, above=2pt] {IAX2} (asl);
+\draw[spoj] (asl)  -- node[popis, left=2pt] {USRP (PCM)} (ab);
+\draw[spoj] (ab)   -- node[popis, above=2pt] {AMBE+2} (mb);
+\draw[spoj] (mb)   -- node[popis, above=2pt] {Homebrew} (bm);
+\node[draw, dashed, inner sep=3pt, fit=(ab)(mb), label={[font=\footnotesize]below:DVSwitch}] {};
+\end{tikzpicture}
+\caption{Propojení telefonu radioamatérské VoIP sítě se sítí DMR přes AllStarLink a~DVSwitch}
+\label{fig:dvswitch}
+\end{figure}
+
+K~překódování AMBE+2 může Analog\_Bridge použít hardwarový vokodér DV3000 s~čipem DVSI nebo softwarový emulátor vokodéru radiostanice
+TYT MD-380~\cite{dvswitch-ab}. Emulátor spouští kód převzatý z~firmwaru této radiostanice. Jde tedy přesně o~případ, který podle
+sekce~\ref{sec:ambe} nelze bez licence použít ani po skončení platnosti patentů.
+
+Veškerý provoz z~analogové strany vysílá Analog\_Bridge pod jedním nastaveným DMR ID a~do jedné předem zvolené skupiny~\cite{dvswitch-ab}.
+Telefonní účastník se tak v~síti DMR projeví jako stanice provozovatele mostu a~ostatní stanice jej nemohou rozlišit od jiných telefonních
+účastníků.
+
+Zprovoznit propojení telefonu se sítí DMR tímto způsobem tedy znamená provozovat celý řetězec samostatných částí: telefonní ústřednu,
+uzel AllStarLink se speciální distribucí Asterisku a~dva programy DVSwitch včetně vokodéru. Každá z~nich má vlastní konfiguraci, jejíž nastavení,
+například čísla portů nebo DMR ID, musí odpovídat nastavení ostatních částí~\cite{dvswitch-ab}. Hlas přitom cestou prochází dvěma ústřednami
+a~převádí se mezi několika formáty. Cílem této práce je tento řetězec zjednodušit. Místo uzlu AllStarLink a~programů DVSwitch má propojení
+se sítí DMR zajistit jediný kanálový modul, který se zavede přímo do stávající ústředny Asterisk.
 
 \section{Síť BrandMeister}
-\ldots
+\label{sec:brandmeister}
+BrandMeister je celosvětová síť radioamatérských digitálních hlasových systémů. Stejný název nese i~software, na kterém běží její
+servery, označované jako \textit{master}. Software je rozdělen do tří vrstev, z~nichž nejnižší obsahuje ovladače pro připojení
+převaděčů různých výrobců, například Hytera a~Motorola, i~převaděčů a~hotspotů postavených svépomocí. Servery si mezi sebou
+předávají provoz vlastním protokolem FastForward~\cite{brandmeister-wiki}.
+
+Převaděč nebo hotspot se vždy připojuje k~jednomu serveru, síť je ale dostupná přes kterýkoli z~nich. Uživatel si tak může vybrat
+z~více než 40 serverů, nemusí to přitom být server geograficky nejbližší.
+Svá zařízení uživatelé spravují ve webovém portálu SelfCare, kde jim nastavují například statické
+skupiny (sekce~\ref{sec:adresace}). Pravidly, která síť BrandMeister stanovuje pro propojování s~jinými systémy, se zabývá
+kapitola~\ref{chap:regule}.
+
+\subsection{Připojení zařízení k~síti}
+Zařízení se k~síti BrandMeister připojují přes internet k~některému z~jejích serverů, a~to protokolem, kterému server rozumí. Komerční
+převaděče Hytera a~Motorola komunikují protokoly svých výrobců, zatímco převaděče a~hotspoty postavené svépomocí, typicky s~modemem
+MMDVM, používají otevřený protokol Homebrew.
+
+K~serveru se zařízení přihlašuje svým ID  a~heslem, které se nastavuje v portálu SelfCare.
+Přihlášenému zařízení server posílá jen provoz skupin, které jsou na něm aktivní. Statické skupiny nastavuje majitel v~portálu SelfCare,
+dynamické se aktivují provozem z~rádiové strany. Zvláštní postavení mají skupiny s~čísly 1 až 90. Jejich provoz
+síť dál nesměruje, a~zůstává tak jen na zařízení, na kterém vznikl~\cite{bm-local-tg}.
 
 \subsection{Homebrew repeater protokol}
+\label{sec:homebrew}
+Protokol Homebrew vznikl jako otevřený protokol pro propojování převaděčů DMR přes internet. Jeho specifikaci sepsali v~roce 2015
+radioamatéři DL5DI, G4KLX a~DG1HT~\cite{homebrew-protocol}. G4KLX jej poté implementoval ve svém programu MMDVMHost, na kterém je
+založena řada hotspotů, a~tato implementace se od specifikace postupně vzdálila. Síť BrandMeister naštěstí podporuje obě varianty
+protože změny ve variantě MMDVMHost nejsou popsány nikde kromě svojí implementace~\cite{bm-homebrew}.
+
+Protokol pracuje nad UDP v~modelu klient--server. Klientem je převaděč nebo hotspot, serverem master. Každá zpráva začíná několika
+znaky ASCII, které určují její typ, a~za nimi následuje ID klienta. Průběh spojení ukazuje obrázek~\ref{fig:homebrew}.
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[
+	font=\footnotesize,
+	hlava/.style={draw, rounded corners=2pt, align=center, minimum height=0.9cm, text width=3.2cm, font=\small},
+	zprava/.style={-Latex, thick},
+	popis/.style={above=1pt, inner sep=1pt},
+]
+\node[hlava] (k) at (0,0)   {Klient\\(hotspot, ústředna)};
+\node[hlava] (s) at (8.5,0) {Server\\(master)};
+\draw[dashed] (k.south) -- (0,-8.9);
+\draw[dashed] (s.south) -- (8.5,-8.9);
+\draw[zprava] (0,-1.2) -- node[popis] {RPTL (ID klienta)} (8.5,-1.2);
+\draw[zprava] (8.5,-2.0) -- node[popis] {RPTACK (salt)} (0,-2.0);
+\draw[zprava] (0,-2.8) -- node[popis] {RPTK (SHA-256 ze saltu a~hesla)} (8.5,-2.8);
+\draw[zprava] (8.5,-3.6) -- node[popis] {RPTACK} (0,-3.6);
+\draw[zprava] (0,-4.4) -- node[popis] {RPTC (popis stanice)} (8.5,-4.4);
+\draw[zprava] (8.5,-5.2) -- node[popis] {RPTACK} (0,-5.2);
+\draw[Latex-Latex, thick] (0,-6.0) -- node[popis] {DMRD (bursty DMR)} (8.5,-6.0);
+\draw[zprava] (0,-6.8) -- node[popis] {RPTPING} (8.5,-6.8);
+\draw[zprava] (8.5,-7.6) -- node[popis] {MSTPONG} (0,-7.6);
+\draw[zprava] (0,-8.4) -- node[popis] {RPTCL} (8.5,-8.4);
+\end{tikzpicture}
+\caption{Průběh spojení v~protokolu Homebrew ve variantě MMDVMHost}
+\label{fig:homebrew}
+\end{figure}
+
+Spojení začíná přihlášením. Klient pošle zprávu RPTL a~server odpoví potvrzením, ke kterému připojí náhodné čtyřbajtové číslo
+(\textit{salt}). Klient za salt připojí heslo, z~výsledku spočítá hash SHA-256 a~odešle jej ve zprávě RPTK. Heslo tak sítí nikdy
+neprochází v~otevřené podobě. Po ověření pošle klient zprávu RPTC s~popisem stanice. Ta má pevnou délku 302 bajtů a~obsahuje mimo
+jiné volací značku, kmitočty, výkon, barevný kód, polohu a~identifikaci softwaru. Teprve po jejím potvrzení může klient přenášet data.
+Spojení se udržuje dvojicí zpráv ping a~pong, kterou klient podle specifikace posílá přibližně jednou za minutu. Pokud jich pět
+po sobě chybí, server považuje klienta za odpojeného. Odmítnutí přihlášení nebo chybné heslo server oznámí zprávou MSTNAK. Ukončení
+spojení ohlásí klient zprávou RPTCL, server zprávou MSTCL~\cite{homebrew-protocol}.
+
+Specifikace a~varianta MMDVMHost se liší hlavně v~názvech zpráv. Server v~MMDVMHost potvrzuje zprávou RPTACK místo MSTACK a~zprávy
+pro udržování spojení se jmenují RPTPING a~MSTPONG místo MSTPING a~RPTPONG. Klient navíc může po konfiguraci poslat zprávu RPTO
+s~doplňkovým nastavením~\cite{mmdvmhost}. Obrázek~\ref{fig:homebrew} proto uvádí názvy podle MMDVMHost.
+
+Vlastní provoz přenášejí pakety DMRD (tabulka~\ref{tab:dmrd}). Každý paket nese jeden burst o~264 bitech beze změny, tedy včetně
+synchronizace, vložené signalizace a~tří rámců AMBE+2 (sekce~\ref{sec:ramce}). Hlavička paketu navíc opakuje zdrojovou a~cílovou adresu,
+časový slot a~typ volání, takže server může paket směrovat bez dekódování burstu. Typ rámce rozlišuje hlasový burst, hlasový burst
+se synchronizací, kterým začíná každý superrámec, a~datový burst. U~datových burstů, mezi které patří i~\textit{Voice LC Header}
+a~\textit{Terminator with LC}, nesou následující čtyři bity jejich datový typ, u~hlasových burstů pozici v~superrámci A~až~F.
+Všechny pakety jedné promluvy mají stejné ID proudu (\textit{stream ID})~\cite{homebrew-protocol}. Varianta MMDVMHost za data
+připojuje ještě dva bajty s~chybovostí a~úrovní přijímaného signálu~\cite{mmdvmhost}.
+
+\begin{table}
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\caption[Struktura paketu DMRD protokolu Homebrew]{Struktura paketu DMRD protokolu Homebrew~\cite{homebrew-protocol}}
+\label{tab:dmrd}
+\begin{tabularx}{\textwidth}{@{} l c L @{}}
+\toprule
+\textbf{Pole} & \textbf{Délka [bit]} & \textbf{Význam} \\
+\midrule
+Předpona          & 32  & Text \texttt{DMRD} \\
+Pořadové číslo    & 8   & Číslo paketu, po hodnotě 255 pokračuje od nuly \\
+Zdrojová adresa   & 24  & ID volající stanice \\
+Cílová adresa     & 24  & ID volané stanice nebo skupiny \\
+ID klienta        & 32  & ID převaděče nebo hotspotu \\
+Časový slot       & 1   & 0 pro slot 1, 1 pro slot 2 \\
+Typ volání        & 1   & 0 skupinové, 1 individuální \\
+Typ rámce         & 2   & Hlas, hlas se synchronizací, nebo data \\
+Typ dat           & 4   & Datový typ, u~hlasu pozice burstu A--F \\
+ID proudu         & 32  & Shodné pro všechny pakety jedné promluvy \\
+Data              & 264 & Burst DMR \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Během promluvy se tak posílá jeden paket každých \qty{60}{\milli\second}. Paket varianty MMDVMHost má 55 bajtů, s~hlavičkami UDP
+a~IPv4 tedy 83 bajtů, což odpovídá přenosové rychlosti přibližně \qty{11}{\kilo\bit\per\second}. To je méně než pětina rychlosti
+samotného kodeku G.711 (sekce~\ref{sec:rtp}).
+
+Pro kanálový modul je podstatné, že server bursty jen přeposílá a~hlas nijak nezpracovává. Modul proto musí z~přijatých burstů sám
+získat rámce AMBE+2 a~v~opačném směru sestavit kompletní bursty včetně hlavičky, synchronizace a~vložené signalizace
+(sekce~\ref{sec:signalizace}).
+
+\section{Architektura navrhovaného řešení}
+\ldots
+
+\section{Kanálový modul}
+\ldots
+
+\subsection{Spojení se sítí BrandMeister}
+\ldots
+
+\subsection{Sestavení a ukončení hovoru}
+\ldots
+
+\subsection{Adresace}
+\ldots
+
+\subsection{Řízení vysílání}
+\ldots
+
+\subsection{Zpracování hlasu}
 \ldots
 
 \chapter{Regulatorní a etický rámec}
 \label{chap:regule}
-Tady chci napsat něco o ČTÚ a jeho regulacích na pásmech kde se DMR provozuje.
-Dále etiku implementace takového mostu i přes výslovný zákaz autorů sítě BrandMeister o přemosťování komunikace mezi sítěmi.
-Možná něco o uzavřenosti AMBE kodeku pokud se to nebude opakovat s tím co bude v kapitole o AMBE kodeku.
+Tady chci napsat něco o~ČTÚ a~jeho regulacích na pásmech, kde se DMR provozuje.
+Dále etiku implementace takového mostu i~přes výslovný zákaz autorů sítě BrandMeister o~přemosťování komunikace mezi sítěmi.
+Možná něco o~uzavřenosti AMBE kodeku, pokud se to nebude opakovat s~tím, co bude v~kapitole o~AMBE kodeku.
 
 % --- IMPLEMENTACE
 %\chapter{Implementace řešení}
@@ -327,11 +1046,8 @@ Možná něco o uzavřenosti AMBE kodeku pokud se to nebude opakovat s tím co b
 \ldots
 
 % --- Seznam použitých zdrojů ----------------------------------
-% Kostra používá BibTeX (funguje out-of-the-box). Pro citace dle
-% ČSN ISO 690 (což FEL/telekom obvykle chce) zvaž místo toho balíček
-% biblatex se stylem iso-numeric nebo iso-authoryear.
-\bibliographystyle{amsalpha}
-\bibliography{literatura}        % zdroje v souboru literatura.bib
+% biblatex + biber, styl iso-numeric (ČSN ISO 690), data v literatura.bib
+\printbibliography[heading=ctubib, title={Literatura}]
 
 % --- Přílohy --------------------------------------------------
 \appendix
@@ -341,3 +1057,4 @@ Možná něco o uzavřenosti AMBE kodeku pokud se to nebude opakovat s tím co b
 % \ctutemplate{specification.as.chapter}   % odkomentuj spolu se specification-file
 
 \end{document}
+
